@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>rajnish</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #000;
+            font-family: 'Exo 2', sans-serif;
+            overflow: hidden; /* Hide scrollbars */
+        }
+
+        /* Canvas for the background stars */
+        #starfield {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        /* The main container for the text */
+        .content-container {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Styling for the animated gradient text */
+        .animated-gradient-text {
+            font-size: 12vw; /* Base responsive font size for a mobile-first approach */
+            font-weight: 700;
+            background: linear-gradient(135deg, #FF00C1, #A020F0, #00BFFF, #20F0A0);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-animation 8s ease infinite;
+        }
+
+        /* Animation keyframes for the gradient */
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* On larger screens, cap the font size to prevent it from getting too large */
+        @media (min-width: 1200px) {
+            .animated-gradient-text {
+                font-size: 144px; /* This prevents the text from becoming excessively large on desktop. */
+            }
+        }
+    </style>
+</head>
+<body class="bg-black text-white">
+
+    <!-- Canvas for the animated starfield background -->
+    <canvas id="starfield"></canvas>
+
+    <!-- Main container to center content -->
+    <div class="content-container h-screen w-screen flex items-center justify-center">
+        <h1 class="animated-gradient-text text-center select-none">
+            rajnish
+        </h1>
+    </div>
+
+    <script>
+        // JavaScript for the animated starfield background
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+
+        let stars = [];
+        const numStars = 400; // Number of stars
+        const starSpeed = 0.5; // Speed of stars
+
+        // Set initial canvas size and resize handler
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Star class
+        class Star {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.z = Math.random() * canvas.width;
+                this.size = Math.random() * 2 + 0.5;
+            }
+
+            update() {
+                this.z -= starSpeed;
+                if (this.z < 1) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                const sx = (this.x - canvas.width / 2) * (canvas.width / this.z) + canvas.width / 2;
+                const sy = (this.y - canvas.height / 2) * (canvas.width / this.z) + canvas.height / 2;
+                
+                if (sx > 0 && sx < canvas.width && sy > 0 && sy < canvas.height) {
+                    const radius = this.size * (canvas.width / this.z);
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${1 - this.z / canvas.width})`;
+                    ctx.fill();
+                }
+            }
+        }
+
+        // Initialize stars
+        for (let i = 0; i < numStars; i++) {
+            stars.push(new Star());
+        }
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.fillStyle = 'black';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            stars.forEach(star => {
+                star.update();
+                star.draw();
+            });
+        }
+
+        animate();
+    </script>
+
+</body>
+</html>
+
