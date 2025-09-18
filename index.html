@@ -64,10 +64,30 @@
     <canvas id="starfield"></canvas>
 
     <!-- Main container to center content -->
-    <div class="content-container h-screen w-screen flex items-center justify-center">
-        <h1 class="animated-gradient-text text-center select-none">
-            rajnish
-        </h1>
+    <div class="content-container h-screen w-screen flex items-center justify-center p-4">
+        <div class="flex flex-col items-center w-full">
+            <h1 class="animated-gradient-text text-center select-none">
+                rajnish
+            </h1>
+            <!-- Google Search Bar Form -->
+            <form id="search-form" action="https://www.google.com/search" method="get" class="mt-8 w-full max-w-xl">
+                <div class="relative flex items-center bg-white/90 backdrop-blur-sm rounded-full shadow-lg overflow-hidden group focus-within:ring-2 focus-within:ring-purple-500 transition-all duration-300">
+                    <div class="pl-5 pr-3">
+                        <!-- Search Icon SVG -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="text-gray-500" viewBox="0 0 16 16">
+                          <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.098ZM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0Z"/>
+                        </svg>
+                    </div>
+                    <input
+                        id="search-input"
+                        type="text"
+                        name="q"
+                        placeholder="Search Google or type a URL"
+                        class="w-full h-14 bg-transparent text-gray-800 placeholder-gray-500 text-lg focus:outline-none pr-5"
+                        aria-label="Search Google">
+                </div>
+            </form>
+        </div>
     </div>
 
     <script>
@@ -110,7 +130,7 @@
             draw() {
                 const sx = (this.x - canvas.width / 2) * (canvas.width / this.z) + canvas.width / 2;
                 const sy = (this.y - canvas.height / 2) * (canvas.width / this.z) + canvas.height / 2;
-                
+
                 if (sx > 0 && sx < canvas.width && sy > 0 && sy < canvas.height) {
                     const radius = this.size * (canvas.width / this.z);
                     ctx.beginPath();
@@ -139,8 +159,32 @@
         }
 
         animate();
+
+        // New JavaScript for handling search and URL redirection
+        const searchForm = document.getElementById('search-form');
+        const searchInput = document.getElementById('search-input');
+
+        searchForm.addEventListener('submit', function(event) {
+            const query = searchInput.value.trim();
+
+            // Regular expression to check for a URL or domain-like pattern
+            const urlPattern = /^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/[\w-./?%&=]*)?$/;
+
+            if (urlPattern.test(query)) {
+                event.preventDefault(); // Stop the form from submitting to Google
+
+                // Prepend "https://" if the protocol is missing
+                let url = query;
+                if (!/^https?:\/\//i.test(url)) {
+                    url = 'https://' + url;
+                }
+                
+                // Redirect the current tab to the URL
+                window.location.href = url;
+            }
+            // If it's not a URL, the form will submit to Google search as default.
+        });
     </script>
 
 </body>
 </html>
-
